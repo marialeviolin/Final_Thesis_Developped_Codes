@@ -6,17 +6,15 @@ actualizacion del control. Ver `include/ForwardBackwardSweep.hpp` para los pasos
 
 ## Compilar y ejecutar (PowerShell, desde esta carpeta)
 
-```
 g++ -std=c++17 -Wall -Wextra -Iinclude src/main.cpp src/PendulumModel.cpp src/Integrator.cpp src/Matrix.cpp src/Jacobian.cpp src/ForwardPass.cpp src/AdjointPass.cpp src/ForwardBackwardSweep.cpp -o Pendulum.exe
 .\Pendulum.exe
-```
+
 
 Test de los jacobianos derivados a mano (compara con diferencias finitas):
 
-```
+
 g++ -std=c++17 -Wall -Wextra -Iinclude test/test_jacobian.cpp src/PendulumModel.cpp src/Matrix.cpp src/Jacobian.cpp -o TestJacobian.exe
 .\TestJacobian.exe
-```
 
 ## Ficheros
 

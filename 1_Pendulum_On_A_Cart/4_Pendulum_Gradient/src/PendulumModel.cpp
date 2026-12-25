@@ -23,18 +23,18 @@ CanonicalConstants makeConstants(double M, double m, double b, double l, double 
     const double a22 = I + m * l * l;
 
     CanonicalConstants C;
-    C.C1 = a22;
-    C.C2 = -a22 * m * l;
-    C.C3 = -a22 * b;
-    C.C4 = m * m * g * l * l;
-    C.C5 = (M + m) * a22;
-    C.C6 = -m * m * l * l;
-    C.C7 = m * l;
-    C.C8 = m * l * b;
-    C.C9 = -m * m * l * l;
+    C.C1  = a22;
+    C.C2  = -a22 * m * l;
+    C.C3  = -a22 * b;
+    C.C4  = m * m * g * l * l;
+    C.C5  = (M + m) * a22;
+    C.C6  = -m * m * l * l;
+    C.C7  = m * l;
+    C.C8  = m * l * b;
+    C.C9  = m * m * l * l;
     C.C10 = (M + m) * m * g * l;
-    C.C11 = -m * m * l * l;
-    C.C12 = (M + m) * a22;
+    C.C11 = m * m * l * l;
+    C.C12 = -(M + m) * a22;
     return C;
 }
 
@@ -46,7 +46,7 @@ double safeCos(double x2)
     const double cmin = 1.0e-9;
     if (std::fabs(c) >= cmin)
         return c;
-    return (c < 0.0) ? -cmin : cmin;
+    return (c < 0.0) ? -cmin : cmin; // condicion ? valorSiVerdadero:valorSiFalso
 }
 }  // namespace
 
@@ -91,22 +91,6 @@ State PendulumModel::derivatives(const State& state, double force) const
 // ---------------------------------------------------------------------------
 // Linealizacion en la vertical (para el LQR)
 // ---------------------------------------------------------------------------
-LinearModel PendulumModel::linearize() const
-{
-    const double p = I * (M + m) + M * m * l * l;
-
-    LinearModel lin;
-    lin.A = zeros();
-    lin.A[0][1] = 1.0;
-    lin.A[1][1] = -(I + m * l * l) * b / p;
-    lin.A[1][2] = (m * m * g * l * l) / p;
-    lin.A[2][3] = 1.0;
-    lin.A[3][1] = -(m * l * b) / p;
-    lin.A[3][2] = (m * g * l * (M + m)) / p;
-    lin.B = {0.0, (I + m * l * l) / p, 0.0, m * l / p};
-    return lin;
-}
-
 // ---------------------------------------------------------------------------
 // Jacobiano df/dX derivado a mano (tabla de la memoria).
 //
@@ -165,7 +149,7 @@ Mat4 PendulumModel::jacobianX(const State& state, double force) const
 // y los denominadores no dependen de u.
 //   df/du = [0, C1/D1, 0, C7/D2]^T
 // ---------------------------------------------------------------------------
-Vec4 PendulumModel::jacobianU(const State& state, double /*force*/) const
+Vec4 PendulumModel::jacobianU(const State& state) const
 {
     const CanonicalConstants C = makeConstants(M, m, b, l, I, g);
 

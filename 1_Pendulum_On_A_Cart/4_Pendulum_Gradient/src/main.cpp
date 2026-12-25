@@ -19,7 +19,7 @@ int main()
     const Mat4 Qf = zeros();      // coste terminal  1/2 x(T)^T Qf x(T)  (0: no se penaliza)
 
     const double dt = 0.005;      // paso de tiempo [s]
-    const double T = 1.0;         // horizonte [s]
+    const double T = 100.0;         // horizonte [s]
     const int N = static_cast<int>(std::round(T / dt));
 
     State x0;                     // estado inicial

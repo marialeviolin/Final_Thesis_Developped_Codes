@@ -1,5 +1,4 @@
 #include "AdjointPass.hpp"
-
 #include "Jacobian.hpp"
 
 namespace
@@ -8,7 +7,7 @@ namespace
 Vec4 adjointRhs(const PendulumModel& model, const State& x, double u,
                 const Mat4& Q, const Vec4& lambda)
 {
-    const Mat4 At = transpose(jacobianX(model, x, u));   // (df/dx)^T, derivado a mano
+    const Mat4 At = transpose(jacobianX(x, u));   // (df/dx)^T, derivado a mano
     const Vec4 Qx = multiply(Q, toVec(x));               // dF/dx = Q x
     const Vec4 Atl = multiply(At, lambda);
 
