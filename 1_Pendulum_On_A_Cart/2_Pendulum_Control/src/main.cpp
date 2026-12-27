@@ -1,6 +1,7 @@
 #include <iostream>
 #include <fstream>
 #include <cmath>
+#include <string>
 
 #include "State.hpp"
 #include "PendulumModel.hpp"
@@ -26,7 +27,7 @@ int main()
 
     state.x = 0.0;
     state.x_dot = 0.0;
-    state.theta = 3;
+    state.theta = 2;
     state.theta_dot = 0.0;
 
     const double dt = 0.001; //pasodel tiempo
@@ -57,7 +58,24 @@ for (int i = 0; i <= n_steps; ++i)
 
     state = rk4Step(model, state, force, dt);
 }
-   file.close();
+       file.close();
+
+    // Copiar el CSV al directorio de LaTeX (sobrescribe el anterior)
+    const std::string destino =
+        R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\Figures\Pendulum)";
+
+    std::ifstream src("results.csv", std::ios::binary);
+    std::ofstream dst(destino, std::ios::binary);
+    if (src && dst && dst << src.rdbuf()) {
+        std::cout << "CSV copiado a " << destino << std::endl;
+    } else {
+        std::cerr << "ERROR: no se pudo copiar el CSV a " << destino << std::endl;
+    }
+
+
     std::cout << "Estado final: x=" << state.x << " theta=" << state.theta << std::endl;
+
+
+
     return 0;
 }
