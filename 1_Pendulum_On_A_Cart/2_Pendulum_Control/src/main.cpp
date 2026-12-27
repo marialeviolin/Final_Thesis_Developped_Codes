@@ -62,7 +62,7 @@ for (int i = 0; i <= n_steps; ++i)
 
     // Copiar el CSV al directorio de LaTeX (sobrescribe el anterior)
     const std::string destino =
-        R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\Figures\Pendulum)";
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\Figures\Pendulum\results.csv)";
 
     std::ifstream src("results.csv", std::ios::binary);
     std::ofstream dst(destino, std::ios::binary);
