@@ -20,12 +20,13 @@ Vec4 computeLQRGain(const Mat4& A, const Vec4& B, const Mat4& Q, double R) {
         
         for(int i=0;i<4;++i)
             for(int j=0; j<4;++j)
-                 if(std::fabs(P[i][j])>max_dP)max_dP=std::fabs(dP[i][j]);
+                 if(std::fabs(dP[i][j])>max_dP)max_dP=std::fabs(dP[i][j]);
         if(max_dP<tol) break;
     }
 
+    // K = R^-1 * B^T * P  (= P*B/R, porque P es simétrica y R escalar)
 Vec4 K=multiply(P,B);
-for (int i=0;i<4;++i) K[i]/=R; // estudiar a qué se debe este comando
+for (int i=0;i<4;++i) K[i]/=R; 
 
 return K;
 }

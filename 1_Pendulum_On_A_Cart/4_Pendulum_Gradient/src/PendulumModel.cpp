@@ -31,10 +31,10 @@ CanonicalConstants makeConstants(double M, double m, double b, double l, double 
     C.C6  = -m * m * l * l;
     C.C7  = m * l;
     C.C8  = m * l * b;
-    C.C9  = m * m * l * l;
+    C.C9  = -m * m * l * l;
     C.C10 = (M + m) * m * g * l;
-    C.C11 = m * m * l * l;
-    C.C12 = -(M + m) * a22;
+    C.C11 = -m * m * l * l;
+    C.C12 = (M + m) * a22;
     return C;
 }
 
