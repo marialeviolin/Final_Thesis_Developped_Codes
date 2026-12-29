@@ -39,13 +39,14 @@ int main()
     State x0;
     x0.x = 0.0;
     x0.x_dot = 0.0;
-    
+    x0.theta=1;
     x0.theta_dot = 0.0;
 
     // ---------- 2. Coste (el mismo en todas las ventanas): F = 1/2 (x^T Q x + R u^2), Phi = 1/2 x(T)^T Qf x(T) ----------
-    const Mat4 Q = identity();
+    Mat4 Q = identity();
+    Q[2][2] = 10.0; 
     const double R = 1.0;
-    const Mat4 Qf = identity();    // coste terminal. Con Qf = 0 y Th = 0.5 s tambien se sostiene, pero x deriva mas
+    const Mat4 Qf = Q;    // coste terminal. Con Qf = 0 y Th = 0.5 s tambien se sostiene, pero x deriva mas
 
     // ---------- 3. Parametros del metodo (en cada ventana) ----------
     SweepOptions opt;
