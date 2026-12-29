@@ -2,9 +2,6 @@
 
 Compilar desde esta carpeta:
 
-Un solo horizonte (main.cpp tiene T = 100 s: pon T = 1.0 para que converja):
-    g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/main.cpp src/PendulumModel.cpp src/Integrator.cpp src/Matrix.cpp src/ForwardPass.cpp src/AdjointPass.cpp src/ForwardBackwardSweep.cpp -o Pendulum.exe
-
 Horizonte deslizante, 120 s (1200 ventanas de 0.1 s sobre un horizonte de 0.5 s):
     g++ -std=c++17 -O2 -Wall -Wextra -Iinclude src/main_windows.cpp src/PendulumModel.cpp src/Integrator.cpp src/Matrix.cpp src/ForwardPass.cpp src/AdjointPass.cpp src/ForwardBackwardSweep.cpp -o PendulumWindows.exe
 
