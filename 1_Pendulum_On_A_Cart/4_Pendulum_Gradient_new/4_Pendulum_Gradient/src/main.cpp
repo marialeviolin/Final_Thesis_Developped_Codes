@@ -18,7 +18,7 @@ int main()
 
     // ---------- 1. Datos del problema ----------
     const double dt = 0.005;                       // paso de tiempo [s]
-    const double T = 1.0;                          // horizonte [s]
+    const double T = 60.0;                          // horizonte [s]
     const int N = static_cast<int>(std::round(T / dt));
 
     State x0;
