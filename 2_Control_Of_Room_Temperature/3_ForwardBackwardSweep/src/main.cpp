@@ -96,7 +96,7 @@ int main()
         const std::string destino2 =
          R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\Figures\HeatTemperatureControl\cost_historyFBMtehod.csv)";
 
-    std::ifstream src2("results.csv", std::ios::binary);
+    std::ifstream src2("cost_history.csv", std::ios::binary);
     std::ofstream dst2(destino2, std::ios::binary);
     if (src2 && dst2 && dst2 << src2.rdbuf()) {
         std::cout << "CSV copiado a " << destino2 << std::endl;
