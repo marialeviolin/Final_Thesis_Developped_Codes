@@ -48,7 +48,7 @@ for (int i = 0; i <= n_steps; ++i)
     const double u=LQRController(model,P,state,R,u_eq,Tref);   // F = -K x, se recalcula en cada paso
 
 
- if (i % 10 == 0) {   
+ if (i % 1 == 0) {   
     file << t << "," << state.x << "," << u << "\n";}
 
     state = euler(model, state, u, dt);
