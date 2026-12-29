@@ -8,6 +8,7 @@
 #include "Integrator.hpp"
 #include "Riccati.hpp"
 #include "LQRController.hpp"
+#include "CostFunction.hpp"
 
 int main()
 {
@@ -17,6 +18,7 @@ int main()
     const double R = 1.0 / (2000.0 * 2000.0);
     const double u_eq=-(model.T_ext*model.A+model.C)/(model.B);
     const double Tref= 290;
+    double J=0.0;
 
     const double P=computeLQRGain(model,Q,R);
 
@@ -36,7 +38,7 @@ int main()
         std::cerr << "ERROR: no se pudo abrir results.csv (¿esta abierto en Excel?)" << std::endl;
     return 1;
 }
-    file << "t,T,Power\n";
+    file << "t,T,Power,J\n";
 
     double u=LQRController(model,P,state,R,u_eq,Tref);
 
@@ -49,9 +51,11 @@ for (int i = 0; i <= n_steps; ++i)
 
 
  if (i % 1 == 0) {   
-    file << t << "," << state.x << "," << u << "\n";}
+    file << t << "," << state.x << "," << u << ","<<J<<"\n";}
 
-    state = euler(model, state, u, dt);
+    const State state_next = euler(model, state, u, dt);
+    J += 0.5 * dt * (stageCost(model, state, u, Q, R, Tref) + stageCost(model, state_next, u, Q, R, Tref));
+    state=state_next;
 }
        file.close();
 
