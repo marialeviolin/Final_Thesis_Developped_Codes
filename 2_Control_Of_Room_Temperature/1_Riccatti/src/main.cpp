@@ -16,6 +16,7 @@ int main()
     const double Q=1;
     const double R = 1.0 / (2000.0 * 2000.0);
     const double u_eq=-(model.T_ext*model.A+model.C)/(model.B);
+    const double Tref= 290;
 
     const double P=computeLQRGain(model,Q,R);
 
@@ -37,14 +38,14 @@ int main()
 }
     file << "t,T,Power\n";
 
-    double u=LQRController(model,P,state,R,u_eq);
+    double u=LQRController(model,P,state,R,u_eq,Tref);
 
 
 std::cout << "F(0) = " << u << std::endl;
 for (int i = 0; i <= n_steps; ++i)
 {
     const double t = i * dt;
-    const double u=LQRController(model,P,state,R,u_eq);   // F = -K x, se recalcula en cada paso
+    const double u=LQRController(model,P,state,R,u_eq,Tref);   // F = -K x, se recalcula en cada paso
 
 
  if (i % 10 == 0) {   
