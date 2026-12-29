@@ -14,15 +14,15 @@ int main()
     HeaterModel model;
 
     const double Q = 1.0;    // peso del estado en el coste:   F = 1/2 (x^T Q x + R u^2)
-    const double R = 1.0;         // peso del control
-    const double Qf = 0;      // coste terminal  1/2 x(T)^T Qf x(T)  (0: no se penaliza)
+    const double R = 1.0 / (2000.0 * 2000.0); ;         // peso del control
+    const double Qf = 100;      // coste terminal  1/2 x(T)^T Qf x(T)  (0: no se penaliza)
 
-    const double dt = 0.005;      // paso de tiempo [s]
+    const double dt = 1;      // paso de tiempo [s]
     const double T = 900.0;         // horizonte [s]
     const int N = static_cast<int>(std::round(T / dt));
 
     State x0;                     // estado inicial
-    x0.x = 0.0;
+    x0.x = 270.0;
 
 
     // ---------- 2. Parametros del metodo ----------
