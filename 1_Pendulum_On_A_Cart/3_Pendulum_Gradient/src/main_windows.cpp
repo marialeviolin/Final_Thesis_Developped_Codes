@@ -44,7 +44,7 @@ int main()
 
     // ---------- 2. Coste (el mismo en todas las ventanas): F = 1/2 (x^T Q x + R u^2), Phi = 1/2 x(T)^T Qf x(T) ----------
     Mat4 Q = identity();
-    Q[2][2] = 10.0; 
+    Q[2][2] =11.0; 
     const double R = 1.0;
     const Mat4 Qf = Q;    // coste terminal. Con Qf = 0 y Th = 0.5 s tambien se sostiene, pero x deriva mas
 
@@ -126,7 +126,7 @@ int main()
     std::cout << "Escritos results_windows.csv y windows_history.csv" << std::endl;
 
     const std::string destino =
-         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\State_History_0_01.csv)";
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\State_History_1.csv)";
 
     std::ifstream src("results_windows.csv", std::ios::binary);
     std::ofstream dst(destino, std::ios::binary);
@@ -137,7 +137,7 @@ int main()
     }
 
         const std::string destino2 =
-         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\cost_History_0_01.csv)";
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\cost_History_1.csv)";
 
     std::ifstream src2("windows_history.csv", std::ios::binary);
     std::ofstream dst2(destino2, std::ios::binary);
