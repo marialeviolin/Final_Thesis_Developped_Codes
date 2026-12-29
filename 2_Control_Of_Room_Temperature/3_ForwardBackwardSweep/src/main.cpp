@@ -63,7 +63,7 @@ int main()
     for (int k = 0; k <= N; ++k)
     {
         const double force = res.u[k < N ? k : N - 1];   // en el ultimo instante se repite la ultima fuerza
-        file << k * dt << "," << res.X[k].x << "," << res.u[k] << ","
+        file << k * dt << "," << res.X[k].x << "," << force << ","
              << res.lambda[k]<< "\n";
     }
 
