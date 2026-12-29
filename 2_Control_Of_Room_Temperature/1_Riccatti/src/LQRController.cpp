@@ -4,7 +4,7 @@
             
             double K=-model.B*P/R;
             double delta_u= K*state.x;
-            double u = u_eq - delta_u;
+            double u = u_eq + delta_u;
 
             return u;
         }
