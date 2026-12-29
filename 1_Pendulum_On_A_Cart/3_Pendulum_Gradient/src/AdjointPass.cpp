@@ -1,14 +1,12 @@
 #include "AdjointPass.hpp"
 
-#include "Jacobian.hpp"
-
 namespace
 {
 // Lado derecho de la ecuacion adjunta:  lambda_dot = -Q x - (df/dx)^T lambda
 Vec4 adjointRhs(const PendulumModel& model, const State& x, double u,
                 const Mat4& Q, const Vec4& lambda)
 {
-    const Mat4 At = transpose(jacobianX(model, x, u));   // (df/dx)^T, derivado a mano
+    const Mat4 At = transpose(model.jacobianX(x, u));   // (df/dx)^T, derivado a mano
     const Vec4 Qx = multiply(Q, toVec(x));               // dF/dx = Q x
     const Vec4 Atl = multiply(At, lambda);
 
@@ -74,7 +72,7 @@ std::vector<double> controlGradient(const PendulumModel& model, const std::vecto
     {
         // df/du y lambda en el punto medio del paso k
         const State xm = midState(X[k], X[k + 1]);
-        const Vec4 B = jacobianU(model, xm, u[k]);
+        const Vec4 B = model.jacobianU(xm);
 
         double Btl = 0.0;   // (df/du)^T lambda
         for (int i = 0; i < 4; ++i)

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Matrix.hpp"
+
 // Estado del sistema: X = [x, x_dot, theta, theta_dot]
 // (en el codigo, "theta" es la desviacion phi respecto a la vertical hacia arriba)
 struct State
@@ -30,4 +32,20 @@ inline State operator*(double k, const State& a)
     r.theta = k * a.theta;
     r.theta_dot = k * a.theta_dot;
     return r;
+}
+
+// Conversion State <-> Vec4 (para poder usar las funciones de Matrix.hpp)
+inline Vec4 toVec(const State& s)
+{
+    return {s.x, s.x_dot, s.theta, s.theta_dot};
+}
+
+inline State toState(const Vec4& v)
+{
+    State s;
+    s.x = v[0];
+    s.x_dot = v[1];
+    s.theta = v[2];
+    s.theta_dot = v[3];
+    return s;
 }

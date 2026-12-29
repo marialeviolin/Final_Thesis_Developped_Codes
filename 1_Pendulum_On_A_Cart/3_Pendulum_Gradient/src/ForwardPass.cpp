@@ -1,7 +1,6 @@
 #include "ForwardPass.hpp"
 
 #include "Integrator.hpp"
-#include "Jacobian.hpp"
 
 std::vector<State> forwardPass(const PendulumModel& model, const State& x0,
                                const std::vector<double>& u, double dt)
