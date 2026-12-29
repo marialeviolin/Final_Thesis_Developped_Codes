@@ -79,5 +79,30 @@ int main()
         hist << i << "," << res.Jhist[i] << "," << res.errHist[i] << "," << res.tauHist[i] << "\n";
 
     std::cout << "Escritos results.csv y cost_history.csv" << std::endl;
+
+
+        // Copiar el CSV al directorio de LaTeX (sobrescribe el anterior)
+    const std::string destino =
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\Figures\HeatTemperatureControl\results.csv)";
+
+    std::ifstream src("results.csv", std::ios::binary);
+    std::ofstream dst(destino, std::ios::binary);
+    if (src && dst && dst << src.rdbuf()) {
+        std::cout << "CSV copiado a " << destino << std::endl;
+    } else {
+        std::cerr << "ERROR: no se pudo copiar el CSV a " << destino << std::endl;
+    }
+
+        const std::string destino2 =
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\Figures\HeatTemperatureControl\cost_historyFBMtehod.csv)";
+
+    std::ifstream src2("results.csv", std::ios::binary);
+    std::ofstream dst2(destino2, std::ios::binary);
+    if (src2 && dst2 && dst2 << src2.rdbuf()) {
+        std::cout << "CSV copiado a " << destino2 << std::endl;
+    } else {
+        std::cerr << "ERROR: no se pudo copiar el CSV a " << destino2 << std::endl;
+    }
+    
     return 0;
 }
