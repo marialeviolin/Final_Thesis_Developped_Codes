@@ -89,9 +89,6 @@ State PendulumModel::derivatives(const State& state, double force) const
 }
 
 // ---------------------------------------------------------------------------
-// Linealizacion en la vertical (para el LQR)
-// ---------------------------------------------------------------------------
-// ---------------------------------------------------------------------------
 // Jacobiano df/dX derivado a mano (tabla de la memoria).
 //
 //   Fila x0_dot = x1  ->  [0, 1, 0, 0]

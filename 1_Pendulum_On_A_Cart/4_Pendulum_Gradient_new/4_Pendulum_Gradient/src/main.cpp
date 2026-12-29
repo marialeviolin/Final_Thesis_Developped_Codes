@@ -1,5 +1,17 @@
-// Metodo Forward-Backward (gradiente) para UN SOLO horizonte T (practico hasta T ~ 1 s; para tiempos
-// largos usa main_windows.cpp).
+// Forward-Backward con HORIZONTE DESLIZANTE para tiempos largos (p. ej. 120 s), SIN linealizar nada.
+//
+// Un unico problema de 120 s no se puede resolver con el metodo del gradiente (el pendulo es inestable y
+// el problema esta muy mal condicionado). Se resuelven muchos problemas cortos encadenados:
+//
+//   en cada paso:  1) se parte del estado actual x(t)
+//                  2) se resuelve el problema optimo no lineal en un horizonte Th (Forward-Backward)
+//                  3) se aplican solo los primeros Tw = 0.1 s de la fuerza obtenida
+//                  4) el estado alcanzado es el inicial del paso siguiente
+//
+// Si Th = Tw (ventanas de 0.1 s sin mas), el pendulo cae: cada problema solo mira 0.1 s hacia delante.
+// Por eso se resuelve un horizonte mas largo (Th = 0.5 s) y de el solo se aplica el primer tramo.
+// El coste terminal es Qf = Q (misma ponderacion que en el coste de trayecto): no hay Riccati ni modelo lineal.
+#include <algorithm>
 #include <cmath>
 #include <fstream>
 #include <iomanip>
@@ -8,74 +20,112 @@
 
 #include "CostFunction.hpp"
 #include "ForwardBackwardSweep.hpp"
+#include "Integrator.hpp"
 #include "Matrix.hpp"
 #include "PendulumModel.hpp"
 #include "State.hpp"
 
 int main()
 {
+    // ---------- 1. Datos del problema ----------
     PendulumModel model;
 
-    // ---------- 1. Datos del problema ----------
-    const double dt = 0.005;                       // paso de tiempo [s]
-    const double T = 60.0;                          // horizonte [s]
-    const int N = static_cast<int>(std::round(T / dt));
+    const double dt = 0.005;       // paso de tiempo [s]
+    const double Tw = 0.1;         // tramo que se APLICA en cada paso [s]
+    const double Th = 0.5;         // horizonte que se RESUELVE en cada paso [s]  (Th >= Tw)
+    const double Ttotal = 120.0;   // tiempo total [s] (multiplo de Tw)
+
+    const int Na = static_cast<int>(std::round(Tw / dt));          // pasos aplicados por ventana
+    const int N = static_cast<int>(std::round(Th / dt));           // pasos del horizonte
+    const int W = static_cast<int>(std::round(Ttotal / Tw));       // numero de ventanas
 
     State x0;
     x0.x = 0.0;
     x0.x_dot = 0.0;
-    x0.theta = 0.1;                                // phi inicial [rad]
+    x0.theta = 0.1;
     x0.theta_dot = 0.0;
 
-    // ---------- 2. Coste: J = int 1/2 (x^T Q x + R u^2) dt + 1/2 x(T)^T Qf x(T) ----------
+    // ---------- 2. Coste (el mismo en todas las ventanas) ----------
     const Mat4 Q = identity();
     const double R = 1.0;
-    Mat4 Qf = zeros();                             // sin coste terminal. Ej.: Qf[2][2] = 10.0;
+    const Mat4 Qf = identity();    // coste terminal. Con Qf = 0 y Th = 0.5 s tambien se sostiene, pero x deriva mas
     const QuadraticCost cost(Q, R, Qf);
-    // Coste no cuadratico (ejemplo): sustituye la linea anterior por
-    //   const NonQuadraticCost cost;
 
-    // ---------- 3. Parametros del metodo ----------
+    // ---------- 3. Parametros del metodo (en cada ventana) ----------
     SweepOptions opt;
     opt.tau0 = 1.0e-3;
     opt.lineSearch = true;
     opt.maxIter = 20000;
     opt.tolControl = 1.0e-3;
-    opt.verbose = true;
-    opt.printEvery = 500;
+    opt.verbose = false;
 
-    // ---------- 4. Resolver ----------
-    const std::vector<double> u0(N, 0.0);          // PASO 1: estimacion inicial u = 0
-    const SweepResult res = forwardBackwardSweep(model, x0, cost, dt, u0, opt);
-
-    std::cout << std::setprecision(8);
-    std::cout << "\nMotivo de parada: " << res.reason << std::endl;
-    std::cout << "Iteraciones: " << res.iterations << std::endl;
-    std::cout << "Coste final J = " << res.J << std::endl;
-    std::cout << "Fuerza inicial u(0) = " << res.u[0] << " N" << std::endl;
-    std::cout << "Estado final: x = " << res.X[N].x << " m, phi = " << res.X[N].theta << " rad" << std::endl;
-
-    // ---------- 5. Resultados a fichero ----------
-    std::ofstream file("results.csv");
-    std::ofstream hist("cost_history.csv");
+    // ---------- 4. Ventanas encadenadas ----------
+    std::ofstream file("results_windows.csv");
+    std::ofstream hist("windows_history.csv");
     if (!file.is_open() || !hist.is_open())
     {
-        std::cerr << "ERROR: no se pudo abrir results.csv o cost_history.csv" << std::endl;
+        std::cerr << "ERROR: no se pudo abrir results_windows.csv o windows_history.csv" << std::endl;
         return 1;
     }
     file << std::setprecision(10);
     hist << std::setprecision(10);
-    file << "t,x,xdot,phi,phidot,F,l0,l1,l2,l3\n";
-    for (int k = 0; k <= N; ++k)
+    file << "t,x,xdot,phi,phidot,F\n";
+    hist << "window,iterations,J,converged\n";
+
+    State x = x0;
+    std::vector<double> u(N, 0.0);   // estimacion inicial de la primera ventana: u = 0
+    int notConverged = 0;
+    long totalIter = 0;
+    int maxIter = 0;
+    double maxPhi = 0.0;
+    double maxForce = 0.0;
+
+    for (int w = 0; w < W; ++w)
     {
-        const double uk = (k < N) ? res.u[k] : res.u[N - 1];   // en t = T se repite la ultima fuerza
-        file << k * dt << "," << res.X[k].x << "," << res.X[k].x_dot << "," << res.X[k].theta << ","
-             << res.X[k].theta_dot << "," << uk << "," << res.lambda[k][0] << "," << res.lambda[k][1] << ","
-             << res.lambda[k][2] << "," << res.lambda[k][3] << "\n";
+        // Resolver el problema de horizonte Th partiendo del estado actual
+        const SweepResult res = forwardBackwardSweep(model, x, cost, dt, u, opt);
+
+        if (!res.converged)
+            ++notConverged;
+        totalIter += res.iterations;
+        maxIter = std::max(maxIter, res.iterations);
+
+        // Aplicar solo los primeros Na pasos: se guardan y el estado avanza
+        for (int k = 0; k < Na; ++k)
+        {
+            file << w * Tw + k * dt << "," << res.X[k].x << "," << res.X[k].x_dot << "," << res.X[k].theta << ","
+                 << res.X[k].theta_dot << "," << res.u[k] << "\n";
+            maxPhi = std::max(maxPhi, std::fabs(res.X[k].theta));
+            maxForce = std::max(maxForce, std::fabs(res.u[k]));
+        }
+        hist << w << "," << res.iterations << "," << res.J << "," << (res.converged ? 1 : 0) << "\n";
+
+        x = res.X[Na];     // en lazo abierto dentro del tramo, el estado al final de los Na pasos aplicados
+
+        // Estimacion inicial de la ventana siguiente: control desplazado Na pasos (el final se repite)
+        std::vector<double> next(N);
+        for (int k = 0; k < N; ++k)
+            next[k] = (k + Na < N) ? res.u[k + Na] : res.u[N - 1];
+        u = next;
+
+        if (!std::isfinite(x.theta) || std::fabs(x.theta) > 1.5)
+        {
+            std::cerr << "ERROR: el pendulo cae (phi = " << x.theta << " rad) en t = " << (w + 1) * Tw << " s" << std::endl;
+            return 1;
+        }
+        if (w % 100 == 0 || w == W - 1)
+            std::cout << "ventana " << std::setw(4) << w << "  t = " << std::setw(6) << (w + 1) * Tw
+                      << " s  phi = " << std::setw(12) << x.theta << "  x = " << std::setw(12) << x.x
+                      << "  iteraciones = " << res.iterations << std::endl;
     }
-    hist << "iter,J,errU,tau\n";
-    for (std::size_t i = 0; i < res.Jhist.size(); ++i)
-        hist << i << "," << res.Jhist[i] << "," << res.errHist[i] << "," << res.tauHist[i] << "\n";
-    std::cout << "Escritos results.csv y cost_history.csv" << std::endl;
+    file << W * Tw << "," << x.x << "," << x.x_dot << "," << x.theta << "," << x.theta_dot << ",0\n";
+
+    std::cout << std::setprecision(6);
+    std::cout << "\nVentanas: " << W << " (aplicando " << Tw << " s de un horizonte de " << Th << " s); sin converger: "
+              << notConverged << "\n";
+    std::cout << "Iteraciones por ventana: media " << static_cast<double>(totalIter) / W << ", maxima " << maxIter << "\n";
+    std::cout << "Estado final (t = " << Ttotal << " s): x = " << x.x << " m, phi = " << x.theta << " rad\n";
+    std::cout << "max |phi| = " << maxPhi << " rad, max |F| = " << maxForce << " N\n";
+    std::cout << "Escritos results_windows.csv y windows_history.csv" << std::endl;
     return 0;
 }

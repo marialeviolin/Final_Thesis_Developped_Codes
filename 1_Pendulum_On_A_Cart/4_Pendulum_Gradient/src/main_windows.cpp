@@ -1,4 +1,4 @@
-// Forward-Backward con HORIZONTE DESLIZANTE para tiempos largos (p. ej. 120 s), SIN linealizar nada.
+// Forward-Backward con HORIZONTE DESLIZANTE para tiempos largos (p. ej. 120 s), sin linealizar nada.
 //
 // Un unico problema de 120 s no se puede resolver con el metodo del gradiente (el pendulo es inestable y
 // el problema esta muy mal condicionado). Se resuelven muchos problemas cortos encadenados:
@@ -10,7 +10,6 @@
 //
 // Si Th = Tw (ventanas de 0.1 s sin mas), el pendulo cae: cada problema solo mira 0.1 s hacia delante.
 // Por eso se resuelve un horizonte mas largo (Th = 0.5 s) y de el solo se aplica el primer tramo.
-// El coste terminal es Qf = Q (misma ponderacion que en el coste de trayecto): no hay Riccati ni modelo lineal.
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -18,9 +17,7 @@
 #include <iostream>
 #include <vector>
 
-#include "CostFunction.hpp"
 #include "ForwardBackwardSweep.hpp"
-#include "Integrator.hpp"
 #include "Matrix.hpp"
 #include "PendulumModel.hpp"
 #include "State.hpp"
@@ -45,11 +42,10 @@ int main()
     x0.theta = 0.1;
     x0.theta_dot = 0.0;
 
-    // ---------- 2. Coste (el mismo en todas las ventanas) ----------
+    // ---------- 2. Coste (el mismo en todas las ventanas): F = 1/2 (x^T Q x + R u^2), Phi = 1/2 x(T)^T Qf x(T) ----------
     const Mat4 Q = identity();
     const double R = 1.0;
     const Mat4 Qf = identity();    // coste terminal. Con Qf = 0 y Th = 0.5 s tambien se sostiene, pero x deriva mas
-    const QuadraticCost cost(Q, R, Qf);
 
     // ---------- 3. Parametros del metodo (en cada ventana) ----------
     SweepOptions opt;
@@ -83,7 +79,7 @@ int main()
     for (int w = 0; w < W; ++w)
     {
         // Resolver el problema de horizonte Th partiendo del estado actual
-        const SweepResult res = forwardBackwardSweep(model, x, cost, dt, u, opt);
+        const SweepResult res = forwardBackwardSweep(model, x, Q, R, Qf, dt, u, opt);
 
         if (!res.converged)
             ++notConverged;
@@ -100,7 +96,7 @@ int main()
         }
         hist << w << "," << res.iterations << "," << res.J << "," << (res.converged ? 1 : 0) << "\n";
 
-        x = res.X[Na];     // en lazo abierto dentro del tramo, el estado al final de los Na pasos aplicados
+        x = res.X[Na];     // estado al final de los Na pasos aplicados
 
         // Estimacion inicial de la ventana siguiente: control desplazado Na pasos (el final se repite)
         std::vector<double> next(N);
