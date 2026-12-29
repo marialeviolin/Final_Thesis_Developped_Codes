@@ -123,5 +123,29 @@ int main()
     std::cout << "Estado final (t = " << Ttotal << " s): x = " << x.x << " m, phi = " << x.theta << " rad\n";
     std::cout << "max |phi| = " << maxPhi << " rad, max |F| = " << maxForce << " N\n";
     std::cout << "Escritos results_windows.csv y windows_history.csv" << std::endl;
+
+    const std::string destino =
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\State_History_0_1.csv)";
+
+    std::ifstream src("results_windows.csv", std::ios::binary);
+    std::ofstream dst(destino, std::ios::binary);
+    if (src && dst && dst << src.rdbuf()) {
+        std::cout << "CSV copiado a " << destino << std::endl;
+    } else {
+        std::cerr << "ERROR: no se pudo copiar el CSV a " << destino << std::endl;
+    }
+
+        const std::string destino2 =
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\cost_History_0_1.csv)";
+
+    std::ifstream src2("windows_history.csv", std::ios::binary);
+    std::ofstream dst2(destino2, std::ios::binary);
+    if (src2 && dst2 && dst2 << src2.rdbuf()) {
+        std::cout << "CSV copiado a " << destino2 << std::endl;
+    } else {
+        std::cerr << "ERROR: no se pudo copiar el CSV a " << destino2 << std::endl;
+    }
+
+
     return 0;
 }
