@@ -5,4 +5,4 @@
 
 // Runge-Kutta steps
 
-State rk4Step(const HeaterModel& model, const State& state, double force, double dt);
+State euler(const HeaterModel& model, const State& state, double force, double dt);
