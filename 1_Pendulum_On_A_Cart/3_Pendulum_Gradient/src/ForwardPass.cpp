@@ -46,3 +46,16 @@ double computeCost(const std::vector<State>& X, const std::vector<double>& u,
     J += 0.5 * quadraticForm(Qf, X[N]);   // coste terminal
     return J;
 }
+
+std::vector<double> accumulatedCost(const std::vector<State>& X, const std::vector<double>& u,
+                                    const Mat4& Q, double R, double dt)
+{
+    const int N = static_cast<int>(u.size());
+    std::vector<double> Jacc(N + 1, 0.0);
+    for (int k = 0; k < N; ++k)
+    {
+        const double stateTerm = 0.5 * (quadraticForm(Q, X[k]) + quadraticForm(Q, X[k + 1]));
+        Jacc[k + 1] = Jacc[k] + dt * (0.5 * stateTerm + 0.5 * R * u[k] * u[k]);
+    }
+    return Jacc;
+}

@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "ForwardBackwardSweep.hpp"
+#include "ForwardPass.hpp"
 #include "Matrix.hpp"
 #include "PendulumModel.hpp"
 #include "State.hpp"
@@ -55,6 +56,7 @@ int main()
     opt.maxIter = 20000;
     opt.tolControl = 1.0e-3;
     opt.verbose = false;
+    double Jacc = 0.0;  
 
     // ---------- 4. Ventanas encadenadas ----------
     std::ofstream file("results_windows.csv");
@@ -86,17 +88,21 @@ int main()
             ++notConverged;
         totalIter += res.iterations;
         maxIter = std::max(maxIter, res.iterations);
+    const std::vector<State> Xa(res.X.begin(), res.X.begin() + Na + 1);   // Na+1 estados
+    const std::vector<double> ua(res.u.begin(), res.u.begin() + Na);      // Na fuerzas
+    const std::vector<double> Jw = accumulatedCost(Xa, ua, Q, R, dt);     // Jw[0]=0 ... Jw[Na]
 
         // Aplicar solo los primeros Na pasos: se guardan y el estado avanza
         for (int k = 0; k < Na; ++k)
         {
-            file << w * Tw + k * dt << "," << res.X[k].x << "," << res.X[k].x_dot << "," << res.X[k].theta << ","
-                 << res.X[k].theta_dot << "," << res.u[k] << "\n";
+        file << w * Tw + k * dt << "," << res.X[k].x << "," << res.X[k].x_dot << ","
+             << res.X[k].theta << "," << res.X[k].theta_dot << "," << res.u[k] << ","
+             << Jacc + Jw[k] << "\n";   
             maxPhi = std::max(maxPhi, std::fabs(res.X[k].theta));
             maxForce = std::max(maxForce, std::fabs(res.u[k]));
         }
         hist << w << "," << res.iterations << "," << res.J << "," << (res.converged ? 1 : 0) << "\n";
-
+    Jacc += Jw[Na];    
         x = res.X[Na];     // estado al final de los Na pasos aplicados
 
         // Estimacion inicial de la ventana siguiente: control desplazado Na pasos (el final se repite)

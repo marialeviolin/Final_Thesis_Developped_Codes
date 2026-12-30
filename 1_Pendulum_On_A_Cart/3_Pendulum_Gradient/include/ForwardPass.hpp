@@ -23,3 +23,6 @@ std::vector<State> forwardPass(const PendulumModel& model, const State& x0,
 // y el metodo se estanca lejos del optimo.
 double computeCost(const std::vector<State>& X, const std::vector<double>& u,
                    const Mat4& Q, double R, const Mat4& Qf, double dt);
+
+std::vector<double> accumulatedCost(const std::vector<State>& X, const std::vector<double>& u,
+                                    const Mat4& Q, double R, double dt);
