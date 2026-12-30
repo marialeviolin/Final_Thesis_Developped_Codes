@@ -19,6 +19,8 @@ public:
 
     double k;           // Coeficiente global de pérdidas sum(U_i*S_i) [W/K]
     double T_ext;       // Temperatura exterior [K]
+        // Coeficientes de la ecuación de estado
+    double A, B, C;
 
 private:
     // Transmitancias térmicas U [W/m^2K] (CTE DB-HE, tabla 3.1.1.a, zona C)
@@ -27,6 +29,5 @@ private:
     double S_wi, S_wwi, S_d, S_dw, S_f, S_c, S_w;
     // Aire de la sala
     double cp, rho, V;
-    // Coeficientes de la ecuación de estado
-    double A, B, C;
+
 };
