@@ -60,13 +60,27 @@ int main()
         return 1;
     }
     file << std::setprecision(10);
-    file << "t,T,P,l,J\n";
+        file << "t,T,P,l,J,E\n";
+
+    const double u_eq = model.k * (T_ref - model.T_ext);
+    J = 0.0;          // coste acumulado  int( 1/2 Q e^2 + 1/2 R (u - u_eq)^2 ) dt
+    double E = 0.0;   // error de temperatura acumulado  int |T - T_ref| dt  [K*s]
+
     for (int k = 0; k <= N; ++k)
     {
-        const double force = res.u[k < N ? k : N - 1];   // en el ultimo instante se repite la ultima fuerza
-        J+=res.J;
-        file << k * dt << "," << res.X[k].x << "," << force << ","
-             << res.lambda[k]<<","<<J<< "\n";
+        const double power = res.u[k < N ? k : N - 1];   // en el ultimo instante se repite la ultima potencia
+        file << k * dt << "," << res.X[k].x << "," << power << ","
+             << res.lambda[k] << "," << J << "," << E << "\n";
+
+        // Contribucion del intervalo [t_k, t_k+1] (regla del trapecio, u constante en el paso)
+        if (k < N)
+        {
+            const double e0 = res.X[k].x - T_ref;
+            const double e1 = res.X[k + 1].x - T_ref;
+            const double du = res.u[k] - u_eq;
+            J += dt * (0.25 * Q * (e0 * e0 + e1 * e1) + 0.5 * R * du * du);
+            E += 0.5 * dt * (std::abs(e0) + std::abs(e1));
+        }
     }
 
     std::ofstream hist("cost_history.csv");
