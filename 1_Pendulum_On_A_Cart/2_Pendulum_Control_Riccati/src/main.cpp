@@ -39,7 +39,7 @@ int main()
     State state;
     state.x = 0.0;
     state.x_dot = 0.0;
-    state.theta = 0.1;
+    state.theta = 0.01;
     state.theta_dot = 0.0;
 
     const double dt = 0.001; //pasodel tiempo
@@ -76,7 +76,16 @@ int main()
         }
     }
     file.close();
+    const std::string destino =
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\COST_0_01.csv)";
 
+    std::ifstream src("results.csv", std::ios::binary);
+    std::ofstream dst(destino, std::ios::binary);
+    if (src && dst && dst << src.rdbuf()) {
+        std::cout << "CSV copiado a " << destino << std::endl;
+    } else {
+        std::cerr << "ERROR: no se pudo copiar el CSV a " << destino << std::endl;
+    }
     // ... (aqui sigue tu bloque de copiar el CSV a LaTeX, sin cambios)
 
     std::cout << "Estado final: x=" << state.x << " theta=" << state.theta << std::endl;
