@@ -68,7 +68,7 @@ int main()
     }
     file << std::setprecision(10);
     hist << std::setprecision(10);
-    file << "t,x,xdot,phi,phidot,F\n";
+    file << "t,x,xdot,phi,phidot,F,J\n";
     hist << "window,iterations,J,converged\n";
 
     State x = x0;
