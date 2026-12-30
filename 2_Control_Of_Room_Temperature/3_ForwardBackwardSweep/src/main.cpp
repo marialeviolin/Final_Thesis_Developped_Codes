@@ -60,7 +60,7 @@ int main()
         return 1;
     }
     file << std::setprecision(10);
-    file << "t,T,P,l\n";
+    file << "t,T,P,l,J\n";
     for (int k = 0; k <= N; ++k)
     {
         const double force = res.u[k < N ? k : N - 1];   // en el ultimo instante se repite la ultima fuerza
