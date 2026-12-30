@@ -40,7 +40,7 @@ int main()
     State x0;
     x0.x = 0.0;
     x0.x_dot = 0.0;
-    x0.theta=0.01;
+    x0.theta=0.1;
     x0.theta_dot = 0.0;
 
     // ---------- 2. Coste (el mismo en todas las ventanas): F = 1/2 (x^T Q x + R u^2), Phi = 1/2 x(T)^T Qf x(T) ----------
