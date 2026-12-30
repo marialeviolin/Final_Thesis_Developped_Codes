@@ -17,7 +17,7 @@ int main()
     const double Q=1;
     const double R = 1.0 / (2000.0 * 2000.0);
     const double Tref= 290;
-        const double u_eq=-(model.Tref*model.A+model.C)/(model.B);
+        const double u_eq=-(Tref*model.A+model.C)/(model.B);
     double J=0.0;
 
     const double P=computeLQRGain(model,Q,R);
