@@ -64,8 +64,9 @@ int main()
     for (int k = 0; k <= N; ++k)
     {
         const double force = res.u[k < N ? k : N - 1];   // en el ultimo instante se repite la ultima fuerza
+        J+=res.J;
         file << k * dt << "," << res.X[k].x << "," << force << ","
-             << res.lambda[k]<< "\n";
+             << res.lambda[k]<<","<<J<< "\n";
     }
 
     std::ofstream hist("cost_history.csv");
@@ -76,7 +77,7 @@ int main()
     }
     hist << std::setprecision(10);
     hist << "iter,J,errU,tau\n";
-    J+=res.J;
+
     for (std::size_t i = 0; i < res.Jhist.size(); ++i)
         hist << i << "," << J << "," << res.errHist[i] << "," << res.tauHist[i] << "\n";
 
