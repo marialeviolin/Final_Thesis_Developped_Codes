@@ -77,7 +77,7 @@ int main()
     }
     file.close();
     const std::string destino =
-         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\COST_0_01.csv)";
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\COST_0_1.csv)";
 
     std::ifstream src("results.csv", std::ios::binary);
     std::ofstream dst(destino, std::ios::binary);
