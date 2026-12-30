@@ -76,8 +76,9 @@ int main()
     }
     hist << std::setprecision(10);
     hist << "iter,J,errU,tau\n";
+    J+=res.J;
     for (std::size_t i = 0; i < res.Jhist.size(); ++i)
-        hist << i << "," << res.Jcumulated[i] << "," << res.errHist[i] << "," << res.tauHist[i] << "\n";
+        hist << i << "," << J << "," << res.errHist[i] << "," << res.tauHist[i] << "\n";
 
     std::cout << "Escritos results.csv y cost_history.csv" << std::endl;
 

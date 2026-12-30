@@ -69,8 +69,6 @@ SweepResult forwardBackwardSweep(const HeaterModel& model, const State& x0,
         res.Jhist.push_back(J);
         res.errHist.push_back(err);
         res.tauHist.push_back(tau);
-        res.Jcumulated.push_back(J);
-
         const bool convergedNow = err < opt.tolControl;
         const bool lastIter = it >= opt.maxIter;
         if (opt.verbose && (it % opt.printEvery == 0 || convergedNow || lastIter))
