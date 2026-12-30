@@ -20,6 +20,7 @@ int main()
     const double dt = 1;      // paso de tiempo [s]
     const double T = 900.0;         // horizonte [s]
     const int N = static_cast<int>(std::round(T / dt));
+    double J=0.0;
 
     State x0;                     // estado inicial
     x0.x = 270.0;
@@ -76,7 +77,7 @@ int main()
     hist << std::setprecision(10);
     hist << "iter,J,errU,tau\n";
     for (std::size_t i = 0; i < res.Jhist.size(); ++i)
-        hist << i << "," << res.Jhist[i] << "," << res.errHist[i] << "," << res.tauHist[i] << "\n";
+        hist << i << "," << res.Jcumulated[i] << "," << res.errHist[i] << "," << res.tauHist[i] << "\n";
 
     std::cout << "Escritos results.csv y cost_history.csv" << std::endl;
 

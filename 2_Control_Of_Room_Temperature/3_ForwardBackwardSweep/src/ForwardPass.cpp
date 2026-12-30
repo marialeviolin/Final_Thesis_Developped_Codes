@@ -10,7 +10,7 @@ std::vector<State> forwardPass(const HeaterModel& model, const State& x0,
     std::vector<State> X(N + 1);
     X[0] = x0;
     for (int k = 0; k < N; ++k)
-        X[k + 1] = rk4Step(model, X[k], u[k], dt);   // un paso de RK4 con la fuerza u[k]
+        X[k + 1] = euler(model, X[k], u[k], dt);   // un paso de RK4 con la fuerza u[k]
     return X;
 }
 
