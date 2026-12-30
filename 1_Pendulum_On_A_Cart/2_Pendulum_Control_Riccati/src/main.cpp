@@ -39,7 +39,7 @@ int main()
     State state;
     state.x = 0.0;
     state.x_dot = 0.0;
-    state.theta =1;
+    state.theta =2.0;
     state.theta_dot = 0.0;
 
     const double dt = 0.001; //pasodel tiempo
@@ -77,7 +77,7 @@ int main()
     }
     file.close();
     const std::string destino =
-         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\COST_1.csv)";
+         R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\COST_2.csv)";
 
     std::ifstream src("results.csv", std::ios::binary);
     std::ofstream dst(destino, std::ios::binary);
