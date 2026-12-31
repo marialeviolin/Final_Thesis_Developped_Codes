@@ -39,7 +39,7 @@ int main()
     const double Ki = 20.0;      // ganancia integral       [N/(rad s)]
     const double Kd = 3.0;       // ganancia derivativa     [N s/rad]
 
-    const double phi0    =0.1;  // angulo inicial [rad]
+    const double phi0    =1;  // angulo inicial [rad]
     const double t_final = 10.0; // duracion [s]
     const double dt      = 0.001;// paso de tiempo [s]
     // ==========================================================
@@ -120,7 +120,7 @@ int main()
 
     namespace fs = std::filesystem;
     const fs::path destino =
-        R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\PID_0_1.csv)";
+        R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\PID_1.csv)";
 
     std::error_code ec;
     fs::create_directories(destino.parent_path(), ec);   // crea la carpeta si no existe
