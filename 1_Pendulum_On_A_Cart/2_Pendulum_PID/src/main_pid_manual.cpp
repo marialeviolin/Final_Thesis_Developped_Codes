@@ -10,6 +10,7 @@
 #include <cmath>
 #include <fstream>
 #include <iostream>
+#include <filesystem>
 
 #include "State.hpp"
 #include "PendulumModel.hpp"
@@ -38,7 +39,7 @@ int main()
     const double Ki = 20.0;      // ganancia integral       [N/(rad s)]
     const double Kd = 3.0;       // ganancia derivativa     [N s/rad]
 
-    const double phi0    = 0.1;  // angulo inicial [rad]
+    const double phi0    = 0.01;  // angulo inicial [rad]
     const double t_final = 10.0; // duracion [s]
     const double dt      = 0.001;// paso de tiempo [s]
     // ==========================================================
@@ -105,6 +106,8 @@ int main()
     }
     file.close();
 
+
+
     std::cout << "Ganancias: Kp=" << Kp << "  Ki=" << Ki << "  Kd=" << Kd << std::endl;
     if (!caido) {
         std::cout << "Estado final:  x=" << state.x << " m   phi=" << state.theta << " rad" << std::endl;
@@ -114,5 +117,17 @@ int main()
         if (t_asent > t_final - 2.0 * dt) std::cout << "no se asienta en " << t_final << " s" << std::endl;
         else                              std::cout << t_asent << " s" << std::endl;
     }
+
+    namespace fs = std::filesystem;
+    const fs::path destino =
+        R"(\\wsl.localhost\Ubuntu\home\marie_curry\latex_projects\Template\FiguresPractical\PENDULUM\PID_0_01.csv)";
+
+    std::error_code ec;
+    fs::create_directories(destino.parent_path(), ec);   // crea la carpeta si no existe
+    if (ec) std::cerr << "No se pudo crear la carpeta: " << ec.message() << std::endl;
+
+    fs::copy_file("results_pid.csv", destino, fs::copy_options::overwrite_existing, ec);
+    if (ec) std::cerr << "ERROR copiando el CSV: " << ec.message() << std::endl;
+    else    std::cout << "CSV copiado a " << destino.string() << std::endl;
     return 0;
 }
